@@ -1,0 +1,32 @@
+type User @table {
+  displayName: String!
+  email: String
+  photoUrl: String
+  createdAt: Timestamp!
+}
+
+type SubscriptionType @table {
+  name: String!
+  description: String
+  createdAt: Timestamp!
+}
+
+type UserSubscription @table {
+  user: User!
+  subscriptionType: SubscriptionType
+  name: String!
+  cost: Float!
+  billingCycle: String!
+  renewalDate: Date!
+  isActive: Boolean!
+  notes: String
+  createdAt: Timestamp!
+}
+
+type Reminder @table {
+  userSubscription: UserSubscription!
+  reminderDate: Date!
+  message: String!
+  isSent: Boolean!
+  createdAt: Timestamp!
+}

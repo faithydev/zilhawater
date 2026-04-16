@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ZILHA WATER — Order</title>
+    <meta name="description" content="Order natural mineral water ZILHA WATER with Zam Zam. Free delivery.">
+
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <!-- Leaflet Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- Leaflet Geocoder (Search) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- ═══════════════════════════════════════ -->
+    <!-- Animated wave header                    -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="wave-header">
+        <div class="wave-content">
+            <div class="brand-logo">
+                <img src="zilha5.png" alt="Zilha Logo" class="header-logo-img">
+            </div>
+            <h1 class="brand-title">ZILHA SUVLARI</h1>
+            <p class="brand-tagline" id="brandTagline">Tabiiy mineral suv</p>
+        </div>
+        <svg class="wave-svg" viewBox="0 0 1440 120" preserveAspectRatio="none">
+            <path d="M0,60 C360,120 720,0 1080,60 C1260,90 1380,60 1440,60 L1440,120 L0,120 Z"
+                fill="var(--bg-primary)" />
+        </svg>
+        <div class="wave-bubbles">
+            <span class="bubble b1"></span>
+            <span class="bubble b2"></span>
+            <span class="bubble b3"></span>
+            <span class="bubble b4"></span>
+            <span class="bubble b5"></span>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- Step indicator                          -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="step-indicator">
+        <div class="step-dot active" data-step="1">1</div>
+        <div class="step-line"></div>
+        <div class="step-dot" data-step="2">2</div>
+        <div class="step-line"></div>
+        <div class="step-dot" data-step="3">3</div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- Step 1: Product Selection               -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="step-container" id="step1">
+        <div class="product-card glass-card">
+            <div class="product-badge" id="productBadge">🔥 Mashhur</div>
+            <div class="product-image">
+                <img src="zilha19l.png" alt="Zilha 19L" class="product-img-main">
+            </div>
+            <div class="product-info">
+                <h2 class="product-name">Zilha Water 19L</h2>
+                <div class="product-features">
+                    <div class="feature-tag">
+                        <span class="feature-icon">🧬</span>
+                        <span id="featureMineral">Minerallarga boy</span>
+                    </div>
+                    <div class="feature-tag">
+                        <span class="feature-icon">💯</span>
+                        <span>Zam Zam</span>
+                    </div>
+                    <div class="feature-tag">
+                        <span class="feature-icon">🚚</span>
+                        <span id="featureDelivery">Bepul yetkazish</span>
+                    </div>
+                </div>
+                <div class="price-row">
+                    <span class="price-amount">20 000</span>
+                    <span class="price-currency" id="priceCurrency">so'm</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quantity selector -->
+        <div class="quantity-section glass-card">
+            <label class="quantity-label" id="quantityLabel">Miqdor:</label>
+            <div class="quantity-control">
+                <button class="qty-btn minus" id="qtyMinus" aria-label="Decrease">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M4 10H16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+                    </svg>
+                </button>
+                <span class="qty-value" id="qtyValue">1</span>
+                <button class="qty-btn plus" id="qtyPlus" aria-label="Increase">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M10 4V16M4 10H16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+                    </svg>
+                </button>
+            </div>
+            <div class="total-row">
+                <span id="totalLabel">Jami:</span>
+                <span class="total-price" id="totalPrice">20 000 <small id="totalCurrency">so'm</small></span>
+            </div>
+        </div>
+
+        <button class="btn-primary" id="btnToStep2">
+            <span id="btnNextText">Davom etish</span>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M7 4L13 10L7 16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                    stroke-linejoin="round" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- Step 2: Delivery Info                   -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="step-container hidden" id="step2">
+        <div class="form-card glass-card">
+            <h3 class="form-title" id="formTitle">📍 Yetkazish ma'lumotlari</h3>
+
+            <div class="input-group">
+                <label class="input-label" for="inputName" id="labelName">Ismingiz</label>
+                <input type="text" id="inputName" class="input-field" placeholder="Ismingiz" autocomplete="name">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label" for="inputPhone" id="labelPhone">Telefon raqam</label>
+                <input type="tel" id="inputPhone" class="input-field" placeholder="+998 __ ___ __ __"
+                    autocomplete="tel">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label" id="labelAddress">Manzil (Xaritadan tanlang)</label>
+                <div id="map-search-container"></div>
+                <div id="map"></div>
+                <div class="address-display" id="addressDisplay">Manzil tanlanmagan...</div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label" for="inputComment" id="labelComment">Izoh (ixtiyoriy)</label>
+                <input type="text" id="inputComment" class="input-field" placeholder="Qo'shimcha izoh...">
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn-secondary" id="btnBackToStep1">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M13 4L7 10L13 16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+                <span id="btnBackText">Orqaga</span>
+            </button>
+            <button class="btn-primary" id="btnToStep3">
+                <span id="btnReviewText">Tasdiqlash</span>
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M7 4L13 10L7 16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- Step 3: Order Review & Confirm          -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="step-container hidden" id="step3">
+        <div class="review-card glass-card">
+            <h3 class="review-title" id="reviewTitle">📋 Buyurtma</h3>
+
+            <div class="review-row">
+                <span class="review-label" id="revProduct">Mahsulot</span>
+                <span class="review-value">Zilha Water 19L</span>
+            </div>
+            <div class="review-row">
+                <span class="review-label" id="revQtyLabel">Miqdor</span>
+                <span class="review-value" id="revQty">1</span>
+            </div>
+            <div class="review-row">
+                <span class="review-label" id="revPriceLabel">Narxi</span>
+                <span class="review-value" id="revPrice">20 000 so'm</span>
+            </div>
+
+            <div class="review-divider"></div>
+
+            <div class="review-row">
+                <span class="review-label" id="revNameLabel">Ism</span>
+                <span class="review-value" id="revName">—</span>
+            </div>
+            <div class="review-row">
+                <span class="review-label" id="revPhoneLabel">Telefon</span>
+                <span class="review-value" id="revPhone">—</span>
+            </div>
+            <div class="review-row">
+                <span class="review-label" id="revAddressLabel">Manzil</span>
+                <span class="review-value" id="revAddress">—</span>
+            </div>
+            <div class="review-row" id="revCommentRow" style="display:none">
+                <span class="review-label" id="revCommentLabel">Izoh</span>
+                <span class="review-value" id="revComment">—</span>
+            </div>
+
+            <div class="review-divider"></div>
+
+            <div class="review-total">
+                <span id="revTotalLabel">Jami:</span>
+                <span class="review-total-price" id="revTotal">20 000 so'm</span>
+            </div>
+
+            <div class="delivery-badge">
+                <span>🚚</span>
+                <span id="deliveryText">Yetkazish bepul!</span>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn-secondary" id="btnBackToStep2">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M13 4L7 10L13 16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+                <span id="btnBackText2">Orqaga</span>
+            </button>
+            <button class="btn-confirm" id="btnConfirm">
+                <span id="btnConfirmText">✅ Buyurtma berish</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- Success overlay                         -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="success-overlay hidden" id="successOverlay">
+        <div class="success-content">
+            <div class="success-check">
+                <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+                    <circle cx="40" cy="40" r="38" stroke="#00d26a" stroke-width="4" class="check-circle" />
+                    <path d="M24 42L34 52L56 28" stroke="#00d26a" stroke-width="4" stroke-linecap="round"
+                        stroke-linejoin="round" class="check-mark" />
+                </svg>
+            </div>
+            <h2 class="success-title" id="successTitle">Buyurtma qabul qilindi!</h2>
+            <p class="success-desc" id="successDesc">Tez orada siz bilan bog'lanamiz 💧</p>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module" src="app.js"></script>
+</body>
+
+</html>
