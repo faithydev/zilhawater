@@ -2,9 +2,11 @@
 title ZILHA WATER BOT
 echo.
 echo  ====================================
-echo     ZILHA WATER Bot is starting...
+echo  ====================================
+echo     ZILHA WATER Server is starting...
+echo     Bot + Web App on http://localhost:8000
 echo  ====================================
 echo.
 cd /d "%~dp0"
-python bot.py
+python main.py
 pause

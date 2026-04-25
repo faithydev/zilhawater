@@ -11,6 +11,7 @@ import asyncio
 import logging
 import os
 import json
+import urllib.parse
 
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.client.default import DefaultBotProperties
@@ -63,6 +64,52 @@ class OrderFlow(StatesGroup):
 
 
 # ──────────────────────────────────────────────
+# Persistent User Storage
+# ──────────────────────────────────────────────
+USER_DATA_FILE = "user_data.json"
+
+def get_user_data(user_id: int) -> dict:
+    """Load user data from JSON file."""
+    if os.path.exists(USER_DATA_FILE):
+        try:
+            with open(USER_DATA_FILE, "r", encoding="utf-8") as f:
+                return json.load(f).get(str(user_id), {})
+        except Exception as e:
+            logger.error("Error loading user data: %s", e)
+    return {}
+
+def save_user_data(user_id: int, name: str, phone: str):
+    """Save user data to JSON file."""
+    data = {}
+    if os.path.exists(USER_DATA_FILE):
+        try:
+            with open(USER_DATA_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception:
+            pass
+    
+    data[str(user_id)] = {"name": name, "phone": phone}
+    
+    try:
+        with open(USER_DATA_FILE, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=4)
+    except Exception as e:
+        logger.error("Error saving user data: %s", e)
+
+def get_webapp_url(name: str = "", phone: str = "") -> str:
+    """Generate Web App URL with pre-filled parameters."""
+    if not name and not phone:
+        return WEBAPP_URL
+    
+    params = {}
+    if name: params["name"] = name
+    if phone: params["phone"] = phone
+    
+    query = urllib.parse.urlencode(params)
+    return f"{WEBAPP_URL}?{query}"
+
+
+# ──────────────────────────────────────────────
 # Helper keyboards
 # ──────────────────────────────────────────────
 
@@ -98,15 +145,16 @@ def contact_keyboard(lang: str) -> ReplyKeyboardMarkup:
     return kb
 
 
-def order_keyboard(lang: str) -> ReplyKeyboardMarkup:
+def order_keyboard(lang: str, name: str = "", phone: str = "") -> ReplyKeyboardMarkup:
     """Reply keyboard with Web App order button."""
     t = TEXTS[lang]
+    url = get_webapp_url(name, phone)
     kb = ReplyKeyboardMarkup(
         keyboard=[
             [
                 KeyboardButton(
                     text=t["btn_order"],
-                    web_app=WebAppInfo(url=WEBAPP_URL),
+                    web_app=WebAppInfo(url=url),
                 )
             ]
         ],
@@ -146,6 +194,22 @@ async def cb_choose_lang(call: CallbackQuery, state: FSMContext):
 
     # Delete the language selection message
     await call.message.delete()
+
+    # Check if we already have this user's data
+    user_id = call.from_user.id
+    user_data = get_user_data(user_id)
+    
+    if user_data.get("name") and user_data.get("phone"):
+        # We know this user! Show greeting and order button directly.
+        name = user_data["name"]
+        phone = user_data["phone"]
+        greeting = t["greeting"].format(name=name)
+        await call.message.answer(
+            greeting,
+            reply_markup=order_keyboard(lang, name, phone),
+            parse_mode=ParseMode.HTML,
+        )
+        return
 
     # Send promotional photo with caption + START button
     photo_path = os.path.join(os.path.dirname(__file__), PROMO_IMAGE)
@@ -213,12 +277,15 @@ async def receive_contact(message: Message, state: FSMContext):
     await state.update_data(phone=phone)
     await state.clear()
 
+    # Save user data persistently
+    save_user_data(message.from_user.id, name, phone)
+
     t = TEXTS[lang]
 
     greeting = t["greeting"].format(name=name)
     await message.answer(
         greeting,
-        reply_markup=order_keyboard(lang),
+        reply_markup=order_keyboard(lang, name, phone),
         parse_mode=ParseMode.HTML,
     )
 
@@ -249,11 +316,26 @@ async def handle_webapp_data(message: Message):
             logger.info("Order received from Web App: name=%s, phone=%s, qty=%s", name, phone, quantity)
 
             # 1. Simple confirmation for user
+            user_data = get_user_data(message.from_user.id)
+            user_name = user_data.get("name", name)
+            user_phone = user_data.get("phone", phone)
+            
+            # Detect language (simplified: default to first found if multiple, usually we should track this)
+            # In a real app we'd get this from a DB or state, here we'll try to guess or use default
+            current_lang = "uz" # Default
+            
             user_confirm = (
                 f"✅ <b>Buyurtmangiz muvaffaqiyatli qabul qilindi!</b>\n\n"
                 f"Tez orada mutaxassisimiz siz bilan bog'lanadi. 💧"
             )
-            await message.answer(user_confirm, parse_mode=ParseMode.HTML)
+            
+            # Order Again Button
+            again_url = get_webapp_url(user_name, user_phone)
+            again_kb = InlineKeyboardMarkup(inline_keyboard=[
+                [InlineKeyboardButton(text="🔄 Yana buyurtma berish", web_app=WebAppInfo(url=again_url))]
+            ])
+            
+            await message.answer(user_confirm, parse_mode=ParseMode.HTML, reply_markup=again_kb)
 
             # 2. Detailed notification for Admin
             if ADMIN_ID:

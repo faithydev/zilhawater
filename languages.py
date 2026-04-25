@@ -34,6 +34,7 @@ TEXTS = {
             "<b>Buyurtma berish</b> tugmasini bosing 👇"
         ),
         "btn_order": "🛒 Buyurtma berish",
+        "btn_order_again": "🔄 Yana buyurtma berish",
 
         "cancel": "❌ Bekor qilish",
         "cancelled": "⚠️ Operatsiya bekor qilindi.",
@@ -69,6 +70,7 @@ TEXTS = {
             "ниже, чтобы продолжить 👇"
         ),
         "btn_order": "🛒 Сделать заказ",
+        "btn_order_again": "🔄 Заказать еще раз",
 
         "cancel": "❌ Отмена",
         "cancelled": "⚠️ Операция отменена.",
@@ -104,6 +106,7 @@ TEXTS = {
             "below to continue 👇"
         ),
         "btn_order": "🛒 Place Order",
+        "btn_order_again": "🔄 Order again",
 
         "cancel": "❌ Cancel",
         "cancelled": "⚠️ Operation cancelled.",

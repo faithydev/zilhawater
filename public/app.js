@@ -158,6 +158,11 @@ const steps = {
 
 // ── Initialization ────────────────────────────────
 function init() {
+    // Parse URL parameters for pre-filling (from bot)
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('name')) orderData.name = urlParams.get('name');
+    if (urlParams.has('phone')) orderData.phone = urlParams.get('phone');
+
     applyLanguage(currentLang);
     setupEventListeners();
     updateUI();
@@ -292,9 +297,12 @@ function applyLanguage(lang) {
     document.getElementById('successTitle').textContent = t.successTitle;
     document.getElementById('successDesc').textContent = t.successDesc;
 
-    // Pre-fill name if available
+    // Pre-fill name & phone if available from bot URL params or TG SDK
     if (orderData.name && !document.getElementById('inputName').value) {
         document.getElementById('inputName').value = orderData.name;
+    }
+    if (orderData.phone && !document.getElementById('inputPhone').value) {
+        document.getElementById('inputPhone').value = orderData.phone;
     }
 }
 
